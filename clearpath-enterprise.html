@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clearpath - Enterprise Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0f172e;
+            --secondary: #1a2847;
+            --accent: #3b82f6;
+            --accent-dark: #1e40af;
+            --accent-light: #60a5fa;
+            --surface: #f8fafc;
+            --surface-hover: #f1f5f9;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --border-dark: #cbd5e1;
+            --text-primary: #0f172e;
+            --text-secondary: #475569;
+            --text-tertiary: #64748b;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: var(--surface);
+            color: var(--text-primary);
+            line-height: 1.6;
+            letter-spacing: -0.25px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--surface);
+        }
+
+        .sidebar {
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            overflow-y: auto;
+            padding: 24px 0;
+        }
+
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--surface);
+        }
+
+        .topbar {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            background: var(--surface);
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* SIDEBAR */
+        .logo-section {
+            padding: 0 20px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 8px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .company-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            flex: 1;
+            list-style: none;
+            padding: 8px 12px;
+        }
+
+        .nav-item {
+            margin-bottom: 4px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border-left: 2px solid transparent;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: rgba(60, 130, 246, 0.15);
+            color: #60a5fa;
+            border-left-color: #60a5fa;
+        }
+
+        .sidebar-footer {
+            padding: 16px 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .user-profile:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.5);
+            white-space: nowrap;
+        }
+
+        /* TOPBAR */
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .page-subtitle {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .btn-header {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-header:hover {
+            background: var(--surface-hover);
+            border-color: var(--border-dark);
+        }
+
+        .btn-header.primary {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .btn-header.primary:hover {
+            background: var(--accent-dark);
+        }
+
+        /* CONTENT */
+        .dashboard {
+            padding: 32px;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .page-section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: var(--border-dark);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 16px 0;
+            letter-spacing: -1px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .table-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .table-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-hover);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 14px 24px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--surface-hover);
+        }
+
+        td {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        tbody tr:hover {
+            background: var(--surface-hover);
+        }
+
+        .timeline {
+            position: relative;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .timeline-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .timeline-desc {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .alert-box {
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid;
+            margin-bottom: 16px;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.05);
+            border-left-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.05);
+            border-left-color: var(--warning);
+            color: var(--warning);
+        }
+
+        @media (max-width: 1024px) {
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-dark);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo">
+                    <span style="color: #60a5fa;">■</span>
+                    <span class="logo-text">Clearpath</span>
+                </div>
+                <div class="company-badge">DPP Portal</div>
+            </div>
+
+            <nav class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" data-page="dashboard">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="dispatch">
+                        Product Dispatch
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="qr-scans">
+                        QR Scans & Verification
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="fraud-detection">
+                        Fraud Detection
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="analytics">
+                        Analytics
+                    </a>
+                </li>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">VJ</div>
+                    <div class="user-info">
+                        <div class="user-name">Vikram Joshi</div>
+                        <div class="user-role">Supply Chain Manager</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <div class="main-wrapper">
+            <!-- TOPBAR -->
+            <div class="topbar">
+                <div class="page-header">
+                    <div>
+                        <div class="page-title" id="pageTitle">Dashboard</div>
+                        <div class="page-subtitle" id="pageSubtitle">Your Company's Supply Chain</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-header">Notifications</button>
+                    <button class="btn-header">Settings</button>
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="content">
+                <!-- PAGE: DASHBOARD -->
+                <div id="dashboard" class="page active">
+                    <div class="dashboard">
+                        <div class="alert-box alert-warning">
+                            <strong>Alert:</strong> 3 counterfeit products detected in Mumbai region. Review in Fraud Detection section.
+                        </div>
+
+                        <div class="page-section">
+                            <h2 class="section-title">Real-Time Overview</h2>
+                            <div class="grid grid-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <div>
+                                            <div class="card-title">Active Shipments</div>
+                                            <div class="card-subtitle">This month</div>
+                                        </div>
+                                    </div>
+                                    <div class="card-value">47</div>
+                                    <div class="card-footer">
+                                        <span>12 in transit, 35 delivered</span>
+                                        <span class="badge badge-success">On Track</span>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-header">
+                                        <div>
+                                            <div class="card-title">QR Scans Today</div>
+                                            <div class="card-subtitle">Customer verifications</div>
+                                        </div>
+                                    </div>
+                                    <div class="card-value">1,247</div>
+                                    <div class="card-footer">
+                                        <span>1,186 authentic, 61 suspicious</span>
+                                        <span class="badge badge-warning">4.9%</span>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-header">
+                                        <div>
+                                            <div class="card-title">Fraud Alerts</div>
+                                            <div class="card-subtitle">This week</div>
+                                        </div>
+                                    </div>
+                                    <div class="card-value">3</div>
+                                    <div class="card-footer">
+                                        <span>Counterfeits blocked</span>
+                                        <span class="badge badge-danger">Critical</span>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-header">
+                                        <div>
+                                            <div class="card-title">Authenticity Rate</div>
+                                            <div class="card-subtitle">Your products</div>
+                                        </div>
+                                    </div>
+                                    <div class="card-value">95.1%</div>
+                                    <div class="card-footer">
+                                        <span>Based on 28.4K scans</span>
+                                        <span class="badge badge-success">Excellent</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="page-section">
+                            <h2 class="section-title">Today's Activity - Your Company Only</h2>
+                            <div class="table-card">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Product ID (DPP)</th>
+                                            <th>Category</th>
+                                            <th>Product Name</th>
+                                            <th>Activity</th>
+                                            <th>Location</th>
+                                            <th>Status</th>
+                                            <th>Time</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>DPP5901234123457001</strong></td>
+                                            <td>Antidiabetic</td>
+                                            <td>Metformin 500mg Tablet</td>
+                                            <td>QR Verified by Customer</td>
+                                            <td>Delhi</td>
+                                            <td><span class="badge badge-success">Authentic</span></td>
+                                            <td>2:34 PM</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123456002</strong></td>
+                                            <td>Antiplatelet</td>
+                                            <td>Aspirin 75mg Strip</td>
+                                            <td>Shipment Dispatched</td>
+                                            <td>Warehouse → Mumbai</td>
+                                            <td><span class="badge badge-info">In Transit</span></td>
+                                            <td>1:15 PM</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123455003</strong></td>
+                                            <td>Antibiotic</td>
+                                            <td>Amoxicillin 250mg Cap</td>
+                                            <td>Counterfeit QR Detected</td>
+                                            <td>Bangalore</td>
+                                            <td><span class="badge badge-danger">Blocked</span></td>
+                                            <td>11:22 AM</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123454004</strong></td>
+                                            <td>Analgesic</td>
+                                            <td>Paracetamol 500mg Tablet</td>
+                                            <td>Batch Registered</td>
+                                            <td>Manufacturing</td>
+                                            <td><span class="badge badge-success">Created</span></td>
+                                            <td>9:45 AM</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE: DISPATCH -->
+                <div id="dispatch" class="page">
+                    <div class="dashboard">
+                        <div class="page-section">
+                            <h2 class="section-title">Product Dispatch Management</h2>
+                            <div class="table-card">
+                                <div class="table-header">
+                                    <h3 style="font-size: 14px; font-weight: 600;">Your Active Shipments</h3>
+                                </div>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Product ID (DPP)</th>
+                                            <th>Category</th>
+                                            <th>Product Name</th>
+                                            <th>Shipment ID</th>
+                                            <th>From</th>
+                                            <th>To</th>
+                                            <th>Units</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>DPP5901234123457001</strong></td>
+                                            <td>Antidiabetic</td>
+                                            <td>Metformin 500mg</td>
+                                            <td>SHP-2025-00847</td>
+                                            <td>Hyderabad Plant</td>
+                                            <td>Delhi Distributor</td>
+                                            <td>10,000</td>
+                                            <td><span class="badge badge-info">In Transit</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123456002</strong></td>
+                                            <td>Antiplatelet</td>
+                                            <td>Aspirin 75mg</td>
+                                            <td>SHP-2025-00846</td>
+                                            <td>Mumbai Facility</td>
+                                            <td>Pune Distributor</td>
+                                            <td>5,000</td>
+                                            <td><span class="badge badge-success">Delivered</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123455003</strong></td>
+                                            <td>Antibiotic</td>
+                                            <td>Amoxicillin 250mg</td>
+                                            <td>SHP-2025-00845</td>
+                                            <td>Bangalore Facility</td>
+                                            <td>Chennai Distributor</td>
+                                            <td>8,500</td>
+                                            <td><span class="badge badge-info">In Transit</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123454004</strong></td>
+                                            <td>Analgesic</td>
+                                            <td>Paracetamol 500mg</td>
+                                            <td>SHP-2025-00844</td>
+                                            <td>Kolkata Plant</td>
+                                            <td>Jaipur Distributor</td>
+                                            <td>12,000</td>
+                                            <td><span class="badge badge-success">Delivered</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123453005</strong></td>
+                                            <td>Antibiotic</td>
+                                            <td>Cimetidine 400mg</td>
+                                            <td>SHP-2025-00843</td>
+                                            <td>Ahmedabad Plant</td>
+                                            <td>Surat Distributor</td>
+                                            <td>6,500</td>
+                                            <td><span class="badge badge-success">Delivered</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="page-section">
+                            <h2 class="section-title">Dispatch Workflow</h2>
+                            <div class="card">
+                                <div class="timeline">
+                                    <div class="timeline-item">
+                                        <div class="timeline-dot"></div>
+                                        <div>
+                                            <div class="timeline-title">SHP-2025-00847 - Real-Time Tracking</div>
+                                            <div class="timeline-desc">
+                                                <strong>DPP5901234123457001 | Metformin 500mg | Batch A1 | 10,000 units</strong><br>
+                                                Left: Hyderabad Plant (Nov 12, 6:30 PM)<br>
+                                                Current Location: On NH-44 towards Delhi<br>
+                                                Estimated Delivery: Nov 14, 10:00 AM<br>
+                                                All QR codes active and verified for dispatch
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="timeline-item">
+                                        <div class="timeline-dot"></div>
+                                        <div>
+                                            <div class="timeline-title">SHP-2025-00846 - Delivered</div>
+                                            <div class="timeline-desc">
+                                                <strong>DPP5901234123456002 | Aspirin 75mg | Batch B4 | 5,000 units</strong><br>
+                                                Delivered: Nov 11, 4:22 PM (Pune)<br>
+                                                Recipient Verified: Pune Distributor<br>
+                                                All 5,000 units accounted for (Scan verification pending)
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE: QR SCANS -->
+                <div id="qr-scans" class="page">
+                    <div class="dashboard">
+                        <div class="page-section">
+                            <h2 class="section-title">QR Verification Logs - Your Products Only</h2>
+                            <div class="grid grid-2">
+                                <div class="card">
+                                    <div class="card-title">Total Scans (This Month)</div>
+                                    <div style="margin: 20px 0;">
+                                        <div style="font-size: 28px; font-weight: 700; color: var(--primary);">28,412</div>
+                                        <div style="font-size: 12px; color: var(--text-tertiary); margin-top: 8px;">27,061 authentic, 1,351 suspicious</div>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-title">Authentication Success</div>
+                                    <div style="margin: 20px 0;">
+                                        <div style="font-size: 28px; font-weight: 700; color: var(--success);">95.2%</div>
+                                        <div style="font-size: 12px; color: var(--text-tertiary); margin-top: 8px;">Customer confidence in your products</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="page-section">
+                            <h2 class="section-title">Recent QR Scans</h2>
+                            <div class="table-card">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Product ID (DPP)</th>
+                                            <th>Category</th>
+                                            <th>Product Name</th>
+                                            <th>Batch ID</th>
+                                            <th>Location</th>
+                                            <th>Verification</th>
+                                            <th>Time</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>DPP5901234123457001</strong></td>
+                                            <td>Antidiabetic</td>
+                                            <td>Metformin 500mg</td>
+                                            <td>BATCH-A1-2025</td>
+                                            <td>Delhi - Customer Mobile</td>
+                                            <td><span class="badge badge-success">Authentic</span></td>
+                                            <td>Nov 12, 2:34 PM</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123456002</strong></td>
+                                            <td>Antiplatelet</td>
+                                            <td>Aspirin 75mg</td>
+                                            <td>BATCH-B4-2025</td>
+                                            <td>Pune - Retail Shop</td>
+                                            <td><span class="badge badge-success">Authentic</span></td>
+                                            <td>Nov 12, 1:18 PM</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123455003</strong></td>
+                                            <td>Antibiotic</td>
+                                            <td>Amoxicillin 250mg</td>
+                                            <td>BATCH-C2-2025</td>
+                                            <td>Bangalore - Unknown Location</td>
+                                            <td><span class="badge badge-warning">Suspicious</span></td>
+                                            <td>Nov 12, 11:42 AM</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123454004</strong></td>
+                                            <td>Analgesic</td>
+                                            <td>Paracetamol 500mg</td>
+                                            <td>BATCH-D7-2025</td>
+                                            <td>Jaipur - Pharmacy</td>
+                                            <td><span class="badge badge-success">Authentic</span></td>
+                                            <td>Nov 11, 5:56 PM</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123453005</strong></td>
+                                            <td>Antibiotic</td>
+                                            <td>Cimetidine 400mg</td>
+                                            <td>BATCH-E5-2025</td>
+                                            <td>Surat - Hospital</td>
+                                            <td><span class="badge badge-success">Authentic</span></td>
+                                            <td>Nov 11, 3:22 PM</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE: FRAUD DETECTION -->
+                <div id="fraud-detection" class="page">
+                    <div class="dashboard">
+                        <div class="alert-box alert-danger">
+                            <strong>Critical:</strong> 3 counterfeit attempts detected. All suspicious QR codes have been revoked and authorities notified.
+                        </div>
+
+                        <div class="page-section">
+                            <h2 class="section-title">Fraud Detection - Your Company</h2>
+                            <div class="grid grid-2">
+                                <div class="card">
+                                    <div class="card-title">Counterfeits Blocked</div>
+                                    <div style="margin: 20px 0;">
+                                        <div style="font-size: 28px; font-weight: 700; color: var(--danger);">3</div>
+                                        <div style="font-size: 12px; color: var(--text-tertiary); margin-top: 8px;">This week | System auto-revoked QR tokens</div>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-title">Threat Detection</div>
+                                    <div style="margin: 20px 0;">
+                                        <div style="font-size: 28px; font-weight: 700; color: var(--warning);">8</div>
+                                        <div style="font-size: 12px; color: var(--text-tertiary); margin-top: 8px;">Suspicious patterns identified</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="page-section">
+                            <h2 class="section-title">Flagged Products - Immediate Action Required</h2>
+                            <div class="table-card">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Product ID (DPP)</th>
+                                            <th>Category</th>
+                                            <th>Product Name</th>
+                                            <th>Batch ID</th>
+                                            <th>Detection Method</th>
+                                            <th>Threat Level</th>
+                                            <th>Detected</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>DPP5901234123455003</strong></td>
+                                            <td>Antibiotic</td>
+                                            <td>Amoxicillin 250mg</td>
+                                            <td>BATCH-C2-2025</td>
+                                            <td>QR Clone Pattern</td>
+                                            <td><span class="badge badge-danger">Critical</span></td>
+                                            <td>Nov 12, 11:42 AM</td>
+                                            <td>QR Revoked + Alert</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123457001</strong></td>
+                                            <td>Antidiabetic</td>
+                                            <td>Metformin 500mg</td>
+                                            <td>BATCH-A1-2024</td>
+                                            <td>Geolocation Anomaly</td>
+                                            <td><span class="badge badge-warning">High</span></td>
+                                            <td>Nov 11, 8:15 PM</td>
+                                            <td>Manual Review</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>DPP5901234123454004</strong></td>
+                                            <td>Analgesic</td>
+                                            <td>Paracetamol 500mg</td>
+                                            <td>BATCH-D7-2024</td>
+                                            <td>Scan Frequency Spike</td>
+                                            <td><span class="badge badge-warning">Medium</span></td>
+                                            <td>Nov 10, 4:30 PM</td>
+                                            <td>Monitoring</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="page-section">
+                            <h2 class="section-title">How Fraud Detection Works</h2>
+                            <div class="grid">
+                                <div class="card">
+                                    <div class="card-title">Detection Methods</div>
+                                    <ul style="margin-top: 16px; list-style: none;">
+                                        <li style="padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;">
+                                            <strong>QR Clone Detection:</strong> Identifies duplicate QR codes used simultaneously in different locations
+                                        </li>
+                                        <li style="padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;">
+                                            <strong>Geolocation Anomaly:</strong> Flags when QR scans come from unexpected regions
+                                        </li>
+                                        <li style="padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;">
+                                            <strong>Scan Frequency:</strong> Alerts on unusual spike in scans
+                                        </li>
+                                        <li style="padding: 8px 0; font-size: 13px;">
+                                            <strong>Historical Analysis:</strong> Compares against historical patterns
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE: ANALYTICS -->
+                <div id="analytics" class="page">
+                    <div class="dashboard">
+                        <div class="page-section">
+                            <h2 class="section-title">Your Company's Analytics</h2>
+                            <div class="grid grid-2">
+                                <div class="card">
+                                    <div class="card-title">Product Performance by DPP ID</div>
+                                    <div style="margin-top: 16px;">
+                                        <table style="width: 100%; font-size: 12px;">
+                                            <tr style="border-bottom: 1px solid var(--border);">
+                                                <td style="padding: 8px 0;"><strong>DPP5901234123457001</strong></td>
+                                                <td style="text-align: right; color: var(--text-secondary);">Metformin</td>
+                                                <td style="text-align: right; font-weight: 600; color: var(--success);">96.5%</td>
+                                            </tr>
+                                            <tr style="border-bottom: 1px solid var(--border);">
+                                                <td style="padding: 8px 0;"><strong>DPP5901234123456002</strong></td>
+                                                <td style="text-align: right; color: var(--text-secondary);">Aspirin</td>
+                                                <td style="text-align: right; font-weight: 600; color: var(--success);">94.2%</td>
+                                            </tr>
+                                            <tr style="border-bottom: 1px solid var(--border);">
+                                                <td style="padding: 8px 0;"><strong>DPP5901234123455003</strong></td>
+                                                <td style="text-align: right; color: var(--text-secondary);">Amoxicillin</td>
+                                                <td style="text-align: right; font-weight: 600; color: var(--warning);">91.8%</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 8px 0;"><strong>DPP5901234123454004</strong></td>
+                                                <td style="text-align: right; color: var(--text-secondary);">Paracetamol</td>
+                                                <td style="text-align: right; font-weight: 600; color: var(--success);">95.7%</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-title">Supply Chain Health</div>
+                                    <div style="margin: 20px 0;">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                            <span style="font-size: 12px;">On-Time Delivery</span>
+                                            <span style="font-size: 12px; font-weight: 600; color: var(--success);">98%</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                            <span style="font-size: 12px;">Product Accuracy</span>
+                                            <span style="font-size: 12px; font-weight: 600; color: var(--success);">99.7%</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                            <span style="font-size: 12px;">Counterfeit Prevention</span>
+                                            <span style="font-size: 12px; font-weight: 600; color: var(--success);">95.2%</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between;">
+                                            <span style="font-size: 12px;">Distributor Trust Score</span>
+                                            <span style="font-size: 12px; font-weight: 600; color: var(--success);">97.8%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+        const pageTitle = document.getElementById('pageTitle');
+        const pageSubtitle = document.getElementById('pageSubtitle');
+
+        const pageTitles = {
+            dashboard: { title: 'Dashboard', subtitle: 'Your Company Supply Chain Real-Time' },
+            dispatch: { title: 'Product Dispatch', subtitle: 'Monitor shipments & delivery' },
+            'qr-scans': { title: 'QR Verification', subtitle: 'Customer scan logs & authenticity' },
+            'fraud-detection': { title: 'Fraud Detection', subtitle: 'Counterfeit alerts & prevention' },
+            analytics: { title: 'Analytics', subtitle: 'Your company performance metrics' }
+        };
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageName = link.getAttribute('data-page');
+
+                navLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+
+                pages.forEach(p => p.classList.remove('active'));
+                document.getElementById(pageName).classList.add('active');
+
+                pageTitle.textContent = pageTitles[pageName].title;
+                pageSubtitle.textContent = pageTitles[pageName].subtitle;
+
+                document.querySelector('.content').scrollTop = 0;
+            });
+        });
+    </script>
+</body>
+</html>
